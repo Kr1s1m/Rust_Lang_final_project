@@ -1,4 +1,5 @@
 use std::{
+    fs,
     io::{BufReader, prelude::*},
     net::{TcpListener, TcpStream},
 };
@@ -23,7 +24,14 @@ fn handle_connection(mut stream: TcpStream) {
         //to get one request from the stream, we take lines until we get a line that is the empty string
         .take_while(|line| !line.is_empty())
         .collect();
-    //printing the collected lines using pretty debug formatting
-    //so that we can take a look at the instructions the web browser is sending to our server
-    println!("Request: {http_request:#?}");
+    
+    let status_line = "HTTP/1.1 200 OK";//tiny successful HTTP response
+    let contents = fs::read_to_string("hello.html").unwrap();//TODO: must be handled properly
+    let length = contents.len();//to include Contents-Length header
+    let response = format!(
+        "{status_line}\r\n\
+        Content-Length: {length}\r\n\r\n\
+        {contents}"
+    );
+    stream.write_all(response.as_bytes()).unwrap();//TODO: must be handled properly
 }

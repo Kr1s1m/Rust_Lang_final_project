@@ -15,23 +15,35 @@ fn main() {
 }
 
 fn handle_connection(mut stream: TcpStream) {
-    //BufReader implements the std::io::BufRead trait
     let buf_reader = BufReader::new(&stream);
-    let http_request: Vec<_> = buf_reader
+    let request_line = buf_reader
         .lines()
-        .map(|result| result.unwrap())//TODO: must be handled properly
-        //The browser signals the end of an HTTP request by sending two newline characters in a row,
-        //to get one request from the stream, we take lines until we get a line that is the empty string
-        .take_while(|line| !line.is_empty())
-        .collect();
-    
-    let status_line = "HTTP/1.1 200 OK";//tiny successful HTTP response
-    let contents = fs::read_to_string("hello.html").unwrap();//TODO: must be handled properly
-    let length = contents.len();//to include Contents-Length header
-    let response = format!(
-        "{status_line}\r\n\
-        Content-Length: {length}\r\n\r\n\
-        {contents}"
-    );
-    stream.write_all(response.as_bytes()).unwrap();//TODO: must be handled properly
+        .next()
+        .unwrap()//TODO: handle option properly
+        .unwrap();//TODO: must be handled properly
+
+    if request_line == "GET / HTTP/1.1" {
+        let status_line = "HTTP/1.1 200 OK";
+        let contents = fs::read_to_string("hello.html").unwrap();//TODO: must be handled properly
+        let length = contents.len();
+        let response = format!(
+            "{status_line}\r\n\
+            Content-Length: {length}\r\n\r\n\
+            {contents}"
+        );
+
+        stream.write_all(response.as_bytes()).unwrap();//TODO: must be handled properly
+    } else {
+        let status_line = "HTTP/1.1 404 NOT FOUND";
+        let contents = fs::read_to_string("404.html").unwrap();//TODO: must be handled properly
+        let length = contents.len();
+
+        let response = format!(
+            "{status_line}\r\n\
+            Content-Length: {length}\r\n\r\n
+            {contents}"
+        );
+
+        stream.write_all(response.as_bytes()).unwrap();//TODO: must be handled properly
+    }
 }

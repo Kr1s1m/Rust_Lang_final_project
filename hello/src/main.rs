@@ -12,7 +12,9 @@ fn main() {
     for stream in listener.incoming() {
         let stream = stream.unwrap();//TODO: must be handled properly
 
-        handle_connection(stream);
+        thread::spawn(|| {
+            handle_connection(stream);
+        });
     }
 }
 

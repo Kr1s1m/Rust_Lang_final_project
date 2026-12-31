@@ -8,11 +8,11 @@ use std::{
 };
 
 fn main() {
-    let listener = TcpListener::bind("127.0.0.1:7878").unwrap();//TODO: must be handled properly
+    let listener = TcpListener::bind("127.0.0.1:7878").unwrap(); //TODO: must be handled properly
     let pool = ThreadPool::new(4);
 
     for stream in listener.incoming() {
-        let stream = stream.unwrap();//TODO: must be handled properly
+        let stream = stream.unwrap(); //TODO: must be handled properly
 
         pool.execute(|| {
             handle_connection(stream);
@@ -25,8 +25,8 @@ fn handle_connection(mut stream: TcpStream) {
     let request_line = buf_reader
         .lines()
         .next()
-        .unwrap()//TODO: handle option properly
-        .unwrap();//TODO: must be handled properly
+        .unwrap() //TODO: handle option properly
+        .unwrap(); //TODO: must be handled properly
 
     let (status_line, filename) = match &request_line[..] {
         "GET / HTTP/1.1" => ("HTTP/1.1 200 OK", "hello.html"),
@@ -37,7 +37,7 @@ fn handle_connection(mut stream: TcpStream) {
         _ => ("HTTP/1.1 404 NOT FOUND", "404.html"),
     };
 
-    let contents = fs::read_to_string(filename).unwrap();//TODO: must be handled properly
+    let contents = fs::read_to_string(filename).unwrap(); //TODO: must be handled properly
     let length = contents.len();
 
     let response = format!(
@@ -45,6 +45,5 @@ fn handle_connection(mut stream: TcpStream) {
         Content-Length: {length}\r\n\r\n\
         {contents}"
     );
-    stream.write_all(response.as_bytes()).unwrap();//TODO: must be handled properly
-
+    stream.write_all(response.as_bytes()).unwrap(); //TODO: must be handled properly
 }

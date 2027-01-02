@@ -8,7 +8,7 @@ pub struct ThreadPool {
     sender: mpsc::Sender<Job>,
 }
 
-type Job = Box<dyn FnOnce() + Send + 'static>;
+type Job = Box<dyn FnOnce() + Send + 'static>;//type alias for the closure type being executed
 
 impl ThreadPool {
     /// Create a new ThreadPool.
@@ -42,7 +42,7 @@ impl ThreadPool {
     {
         let job = Box::new(f);
 
-        self.sender.send(job).unwrap();
+        self.sender.send(job).unwrap();//does not need handling, failure case impossible
     }
 }
 
@@ -55,11 +55,11 @@ impl Worker {
     fn new(id: usize, receiver: Arc<Mutex<mpsc::Receiver<Job>>>) -> Worker {
         let thread = thread::spawn(move || {
             loop {
-            let job = receiver
-                .lock()
-                .unwrap()//TODO: handle with expect
-                .recv()
-                .unwrap();//TODO: handle shutdown
+                let job = receiver
+                    .lock()
+                    .unwrap()//TODO: handle mutex lock aquisition failure with expect
+                    .recv()
+                    .unwrap();//TODO: handle thread shutdown potential error
                 println!("Worker {id} got a job; executing.");
                 job();
             }

@@ -60,6 +60,7 @@ impl Worker {
                     .unwrap()//TODO: handle mutex lock aquisition failure with expect
                     .recv()
                     .unwrap();//TODO: handle thread shutdown potential error
+                //lock is dropped here, as it is an intermediate value, so other workers can receive jobs too
                 println!("Worker {id} got a job; executing.");
                 job();
             }
